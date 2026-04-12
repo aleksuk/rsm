@@ -1,0 +1,38 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+
+  - repo: https://github.com/psf/black
+    rev: 26.3.1
+    hooks:
+      - id: black
+
+  # - repo: https://github.com/pycqa/isort
+  #   rev: 8.0.1
+  #   hooks:
+  #     - id: isort
+
+  # - repo: https://github.com/pycqa/flake8
+  #   rev: 7.3.0
+  #   hooks:
+  #     - id: flake8
+  #       additional_dependencies:
+  #         - flake8-bugbear
+  #         - flake8-django
+  #         - flake8-pyproject
+
+  # ── Frontend: prettier (via lint-staged) ──
+  - repo: local
+    hooks:
+      - id: frontend-lint-staged
+        name: frontend lint-staged
+        entry: bash -lc 'export NVM_DIR="$HOME/.nvm"; [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"; nvm use default >/dev/null 2>&1; cd frontend && npm exec --yes lint-staged -- --allow-empty'
+        language: system
+        files: ^frontend/
+        types_or: [javascript, jsx, ts, tsx, css, scss, json, markdown, yaml]
+        pass_filenames: false

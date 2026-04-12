@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E \"^\\(clsx|tailwind-merge|react-router|zustand|zod|react-hook-form|vitest|@testing-library|prettier|axios\\)$\")",
+      "WebSearch",
+      "Bash(cat /home/maleks/Projects/rsm/config/settings/*.py)"
+    ]
+  }
+}
