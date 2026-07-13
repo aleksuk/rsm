@@ -1,23 +1,11 @@
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from rest_framework import serializers
 
 from .models import TaskList
 
-# This trick avoids the "Meta overrides symbol" error in Pylance
-if TYPE_CHECKING:
-    BaseTaskListSerializer = serializers.ModelSerializer[TaskList]
-else:
-    BaseTaskListSerializer = serializers.ModelSerializer
 
-
-# class TaskListSerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = TaskList
-#         fields = ['id', 'title', 'date_added']
-
-
-class TaskListSerializer(serializers.Serializer):
+class TaskListSerializer(serializers.Serializer[TaskList]):
     title = serializers.CharField(max_length=256)
     id = serializers.IntegerField(read_only=True)
     date_added = serializers.DateTimeField(read_only=True)
@@ -32,11 +20,7 @@ class TaskListSerializer(serializers.Serializer):
         return instance
 
 
-class TaskListModelSerializer(BaseTaskListSerializer):
+class TaskListModelSerializer(serializers.ModelSerializer[TaskList]):
     class Meta:
         model = TaskList
         fields = ("id", "title", "date_added")
-
-    # class Meta:
-    #     model = TaskList
-    #     fields = ["id", "title", "date_added"]

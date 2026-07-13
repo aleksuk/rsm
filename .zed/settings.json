@@ -1,0 +1,6 @@
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_parameter_hints": false
+  }
+}

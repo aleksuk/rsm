@@ -11,6 +11,32 @@ pip install .[dev]
 pre-commit install --install-hooks
 ```
 
+Run type checks with mypy (configuration lives in `pyproject.toml`):
+
+```sh
+mypy .
+```
+
+To check a specific package or module:
+
+```sh
+mypy core
+```
+
+Format code with black and sort imports with isort (both configured in `pyproject.toml`):
+
+```sh
+black .
+isort .
+```
+
+To check formatting without modifying files (e.g. in CI):
+
+```sh
+black --check .
+isort --check-only .
+```
+
 Run dev server:
 
 ```sh

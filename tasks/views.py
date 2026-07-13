@@ -17,10 +17,12 @@ class TaskListApiView(APIView):
         pk = kwargs.get("pk") or request.query_params.get("id", "")
         if pk:
             task_list = self.get_item(request, pk)
+            if isinstance(task_list, Response):
+                return task_list
             return Response({"task_list_item": TaskListSerializer(task_list).data})
 
         query = TaskList.objects.all()
-        return Response({"task_lists": TaskListSerializer(query, many=True).data})
+        return Response({"task_lists": TaskListSerializer(query, many=True).data})  # type: ignore[arg-type]
 
     def post(self, request: Request) -> Response:
         serializer = TaskListSerializer(data=request.data)
@@ -29,7 +31,7 @@ class TaskListApiView(APIView):
         return Response({"data": serializer.data})
 
     def put(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        pk = kwargs.get("pk")
+        pk = kwargs.get("pk") or ""
         task_list = self.get_item(request, pk)
         if isinstance(task_list, Response):
             return task_list
@@ -51,7 +53,7 @@ class TaskListApiView(APIView):
         return Response({"data": deleted_item_data})
 
     @staticmethod
-    def get_item(request: Request, pk: int) -> Union[TaskList, Response]:
+    def get_item(request: Request, pk: int | str) -> Union[TaskList, Response]:
         try:
             task_list = TaskList.objects.get(pk=pk)
             return task_list
