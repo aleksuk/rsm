@@ -1,0 +1,147 @@
+# ──────────────────────────────────────
+# Project metadata (PEP 621)
+# ──────────────────────────────────────
+[project]
+name = "myproject"
+version = "0.1.0"
+description = "My Django + DRF application"
+requires-python = ">=3.12"
+authors = [
+    { name = "Your Name", email = "you@example.com" },
+]
+readme = "README.md"
+
+dependencies = [
+    "Django>=6.0.7,<7.0",
+    "djangorestframework>=3.17,<4.0",
+    "django-filter>=25.2",
+    "django-environ>=0.14",
+    "django-stubs-ext>=6.0",
+    "celery>=5.6,<6.0",
+    "django-celery-beat>=2.9",
+    "redis>=8.0,<9.0",
+    "drf-spectacular>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=2.1",
+    "django-stubs>=6.0",
+    "djangorestframework-stubs[compatible-mypy]>=3.17",
+    "flake8>=7.3",
+    "flake8-bugbear>=25.11",
+    "flake8-pyproject>=1.2",
+    "black>=26.5",
+    "isort>=8.0",
+    "pytest>=9.1",
+    "pytest-django>=4.12",
+    "pytest-cov>=7.1",
+    "factory-boy>=3.3",
+    "django-debug-toolbar>=7.0",
+    "pre-commit>=4.6",
+]
+
+# [project.urls]
+# Repository = "https://github.com/yourname/myproject"
+
+# ──────────────────────────────────────
+# Build system
+# ──────────────────────────────────────
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = []
+
+# ──────────────────────────────────────
+# black
+# ──────────────────────────────────────
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+exclude = '''
+/(
+    \.venv
+  | migrations
+  | frontend
+)/
+'''
+
+# ──────────────────────────────────────
+# isort
+# ──────────────────────────────────────
+[tool.isort]
+profile = "black"
+known_django = ["django"]
+known_drf = ["rest_framework"]
+known_first_party = ["config", "core"]
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "DJANGO", "DRF", "FIRSTPARTY", "LOCALFOLDER"]
+line_length = 88
+
+# ──────────────────────────────────────
+# flake8 (via flake8-pyproject plugin)
+# ──────────────────────────────────────
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "E501", "W503"]
+exclude = [".venv", "migrations", "__pycache__", "frontend"]
+per-file-ignores = ["tests/*:S101"]
+
+# ──────────────────────────────────────
+# mypy
+# ──────────────────────────────────────
+[tool.mypy]
+plugins = [
+    "mypy_django_plugin.main",
+    "mypy_drf_plugin.main",
+]
+python_version = "3.13"
+strict = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+warn_unreachable = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = "*.migrations.*"
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "django_celery_beat.*", "environ.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+# ──────────────────────────────────────
+# pytest + coverage
+# ──────────────────────────────────────
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py"]
+addopts = "-v --tb=short --cov --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["core"]
+branch = true
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "manage.py",
+    "config/*",
+    "frontend/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+fail_under = 80       # CI fails if coverage drops below 80%
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
