@@ -1,0 +1,134 @@
+import { useForm } from "@tanstack/react-form";
+import { Link } from "@tanstack/react-router";
+
+import { getAuthErrorMessage } from "@/modules/auth/api";
+import { useSignup } from "@/modules/auth/hooks";
+import { signupSchema } from "@/modules/auth/types";
+import { authLinks } from "@/modules/auth/routes";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { GoogleButton } from "@/modules/auth/components/google-button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+export function SignupForm({ className }: { className?: string }) {
+  const signupMutation = useSignup();
+
+  const form = useForm({
+    defaultValues: { email: "", password: "", confirmPassword: "" },
+    onSubmit: async ({ value }) => {
+      await signupMutation.mutateAsync({
+        email: value.email,
+        password: value.password,
+      });
+    },
+  });
+
+  return (
+    <form
+      className={cn("flex flex-col gap-6", className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void form.handleSubmit();
+      }}
+    >
+      <FieldGroup>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <h1 className="text-2xl font-bold">Create your account</h1>
+          <p className="text-sm text-balance text-muted-foreground">
+            Fill in the form below to create your account
+          </p>
+        </div>
+        <form.Field name="email" validators={{ onBlur: signupSchema.shape.email }}>
+          {(field) => (
+            <Field data-invalid={field.state.meta.errors.length > 0}>
+              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+              <Input
+                id={field.name}
+                name={field.name}
+                type="email"
+                placeholder="m@example.com"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                aria-invalid={field.state.meta.errors.length > 0}
+              />
+              <FieldError errors={field.state.meta.errors} />
+            </Field>
+          )}
+        </form.Field>
+        <form.Field name="password" validators={{ onBlur: signupSchema.shape.password }}>
+          {(field) => (
+            <Field data-invalid={field.state.meta.errors.length > 0}>
+              <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+              <Input
+                id={field.name}
+                name={field.name}
+                type="password"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                aria-invalid={field.state.meta.errors.length > 0}
+              />
+              <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+              <FieldError errors={field.state.meta.errors} />
+            </Field>
+          )}
+        </form.Field>
+        <form.Field
+          name="confirmPassword"
+          validators={{
+            onBlurListenTo: ["password"],
+            onBlur: ({ value, fieldApi }) =>
+              value !== fieldApi.form.getFieldValue("password")
+                ? { message: "Passwords do not match" }
+                : undefined,
+          }}
+        >
+          {(field) => (
+            <Field data-invalid={field.state.meta.errors.length > 0}>
+              <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
+              <Input
+                id={field.name}
+                name={field.name}
+                type="password"
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                aria-invalid={field.state.meta.errors.length > 0}
+              />
+              <FieldError errors={field.state.meta.errors} />
+            </Field>
+          )}
+        </form.Field>
+        {signupMutation.isError && (
+          <FieldError>{getAuthErrorMessage(signupMutation.error)}</FieldError>
+        )}
+        <Field>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Creating account…" : "Create Account"}
+              </Button>
+            )}
+          </form.Subscribe>
+        </Field>
+        <FieldSeparator>Or continue with</FieldSeparator>
+        <Field>
+          <GoogleButton label="Sign up with Google" />
+          <FieldDescription className="px-6 text-center">
+            Already have an account? <Link {...authLinks.login}>Sign in</Link>
+          </FieldDescription>
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+}

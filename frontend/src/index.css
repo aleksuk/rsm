@@ -81,6 +81,17 @@
   --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
   --sidebar-border: oklch(0.923 0.003 48.717);
   --sidebar-ring: oklch(0.709 0.01 56.259);
+
+  /* Auth illustration palette (src/assets/ats-*.svg) — decorative tones with
+     no direct app-semantic equivalent. */
+  --illustration-bg: #f2f2ec;
+  --illustration-card: #ffffff;
+  --illustration-dot: #e2e2da;
+  --illustration-line: #e5e5dd;
+  --illustration-line-strong: #c9c9bd;
+  --illustration-muted: #8a8a7d;
+  --illustration-accent-tint: #4a7a0a;
+  --illustration-accent-trail: #5f7d1e;
 }
 
 .dark {
@@ -115,6 +126,17 @@
   --sidebar-accent-foreground: oklch(0.985 0.001 106.423);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.553 0.013 58.071);
+
+  /* Auth illustration palette — values match the original hand-authored
+     dark-mode artwork exactly, so dark mode is visually unchanged. */
+  --illustration-bg: #161613;
+  --illustration-card: #1b1b16;
+  --illustration-dot: #2a2a24;
+  --illustration-line: #26261f;
+  --illustration-line-strong: #3a3a31;
+  --illustration-muted: #5c5c52;
+  --illustration-accent-tint: #c8f27a;
+  --illustration-accent-trail: #4a6b12;
 }
 
 @layer base {
