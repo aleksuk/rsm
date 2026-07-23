@@ -13,12 +13,14 @@ import {
   requestPasswordReset,
   resetPassword,
   signup,
+  startProviderLogin,
   verifyEmail,
 } from "./api";
 import type { User } from "./types";
 
 export const authKeys = {
   me: ["auth", "me"] as const,
+  verifyEmail: (key: string) => ["auth", "verifyEmail", key] as const,
 };
 
 /** Shared query options for the current user (used by hooks and route guards). */
@@ -74,18 +76,9 @@ export function useSignup() {
   });
 }
 
-/** Log out, clear the `me` cache, and return to the login page. */
-export function useLogout() {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-
-  return useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      queryClient.removeQueries({ queryKey: authKeys.me });
-      navigate(authLinks.login);
-    },
-  });
+/** Start the Google social-login redirect flow (full-page POST to the provider). */
+export function useGoogleLogin() {
+  return () => void startProviderLogin("google", authLinks.callback.to);
 }
 
 /** Request a password-reset email. */
@@ -105,12 +98,57 @@ export function useResetPassword() {
   });
 }
 
-/** Confirm an email address from a verification key. */
-export function useVerifyEmail() {
-  return useMutation({
-    mutationFn: verifyEmail,
-    onSuccess: () => console.log("[useVerifyEmail] onSuccess"),
-    onError: (err) => console.log("[useVerifyEmail] onError", err),
-    onSettled: () => console.log("[useVerifyEmail] onSettled"),
+/**
+ * Query options for confirming an email address from a verification key.
+ *
+ * Modeled as a query (not a mutation) and keyed by the key itself, with an
+ * infinite `staleTime`, so that route loader re-runs (revalidation, back/forward
+ * navigation, StrictMode) reuse the cached outcome instead of re-submitting a
+ * single-use, non-idempotent key.
+ */
+export const verifyEmailQueryOptions = (key: string) =>
+  queryOptions({
+    queryKey: authKeys.verifyEmail(key),
+    queryFn: () => verifyEmail(key),
+    staleTime: Infinity,
+    retry: false,
   });
+
+/** Route `loader`: consume the email-verification key, reporting the outcome. */
+export async function verifyEmailLoader({
+  params,
+  context,
+}: {
+  params: { key: string };
+  context: RouterContext;
+}) {
+  try {
+    await context.queryClient.ensureQueryData(verifyEmailQueryOptions(params.key));
+    return { status: "success" as const };
+  } catch {
+    return { status: "error" as const };
+  }
+}
+
+/** Route `loader`: refresh the session after a social redirect, then continue on. */
+export async function callbackLoader({ context }: { context: RouterContext }) {
+  let user: User;
+  try {
+    user = await getMe();
+  } catch {
+    return { status: "error" as const };
+  }
+  context.queryClient.setQueryData(authKeys.me, user);
+  throw redirect({ to: dashboardLinks.root.to });
+}
+
+/** Route `loader`: end the session, clear the `me` cache, and return to sign in. */
+export async function logoutLoader({ context }: { context: RouterContext }) {
+  try {
+    await logout();
+  } catch {
+    return { status: "error" as const };
+  }
+  context.queryClient.removeQueries({ queryKey: authKeys.me });
+  throw redirect({ to: authLinks.login.to });
 }

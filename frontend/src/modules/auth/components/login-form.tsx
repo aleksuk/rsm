@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 
 import { getAuthErrorMessage } from "@/modules/auth/api";
 import { useLogin } from "@/modules/auth/hooks";
-import { loginSchema } from "@/modules/auth/types";
+import { loginSchema } from "@/modules/auth/schemas";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { GoogleButton } from "@/modules/auth/components/google-button";
+import { GoogleLoginButton } from "@/modules/auth/components/google-login-button";
 import {
   Field,
   FieldDescription,
@@ -23,7 +23,9 @@ export function LoginForm({ className }: { className?: string }) {
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
-    validators: { onBlur: loginSchema },
+    validators: {
+      onSubmit: loginSchema,
+    },
     onSubmit: async ({ value }) => {
       await loginMutation.mutateAsync(value);
     },
@@ -46,47 +48,55 @@ export function LoginForm({ className }: { className?: string }) {
           </p>
         </div>
         <form.Field name="email">
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="email"
-                placeholder="m@example.com"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="email"
+                  placeholder="m@example.com"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
         </form.Field>
         <form.Field name="password">
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <div className="flex items-center">
-                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                <Link
-                  {...authLinks.forgotPassword}
-                  className="ml-auto text-sm underline-offset-4 hover:underline"
-                >
-                  Forgot your password?
-                </Link>
-              </div>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="password"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+
+            return (
+              <Field data-invalid={showError}>
+                <div className="flex items-center">
+                  <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                  <Link
+                    {...authLinks.forgotPassword}
+                    className="ml-auto text-sm underline-offset-4 hover:underline"
+                  >
+                    Forgot your password?
+                  </Link>
+                </div>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
         </form.Field>
         {loginMutation.isError && (
           <FieldError>{getAuthErrorMessage(loginMutation.error)}</FieldError>
@@ -102,7 +112,7 @@ export function LoginForm({ className }: { className?: string }) {
         </Field>
         <FieldSeparator>Or continue with</FieldSeparator>
         <Field>
-          <GoogleButton label="Login with Google" />
+          <GoogleLoginButton label="Login with Google" />
           <FieldDescription className="text-center">
             Don&apos;t have an account?{" "}
             <Link {...authLinks.signup} className="underline underline-offset-4">

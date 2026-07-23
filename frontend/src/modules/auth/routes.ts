@@ -6,4 +6,5 @@ export const authLinks = {
   signup: linkOptions({ to: "/auth/signup" }),
   forgotPassword: linkOptions({ to: "/auth/forgot-password" }),
   logout: linkOptions({ to: "/auth/logout" }),
+  callback: linkOptions({ to: "/auth/callback" }),
 };

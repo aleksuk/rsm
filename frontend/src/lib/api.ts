@@ -47,7 +47,6 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     }
   }
 
-  console.log("[apiFetch] before fetch", path);
   const response = await fetch(path, {
     ...rest,
     method,
@@ -55,11 +54,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     credentials: "include",
     body: json !== undefined ? JSON.stringify(json) : undefined,
   });
-  console.log("[apiFetch] after fetch", path, response.status);
 
   // 204 No Content (e.g. logout) has no body to parse.
   const data = response.status === 204 ? null : await response.json().catch(() => null);
-  console.log("[apiFetch] after json", path, data);
 
   if (!response.ok) {
     throw new ApiError(response.status, data);

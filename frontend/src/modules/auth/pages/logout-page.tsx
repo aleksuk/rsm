@@ -1,10 +1,10 @@
 import { AuthLayout } from "@/modules/auth/components/auth-layout";
-import { LogoutStatus } from "@/modules/auth/components/logout-status";
+import { LogoutStatus, type LogoutStatusKind } from "@/modules/auth/components/logout-status";
 
-export function LogoutPage() {
+export function LogoutPage({ status }: { status: LogoutStatusKind }) {
   return (
     <AuthLayout>
-      <LogoutStatus />
+      <LogoutStatus status={status} />
     </AuthLayout>
   );
 }

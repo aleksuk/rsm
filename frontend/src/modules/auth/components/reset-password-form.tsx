@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 
 import { getAuthErrorMessage } from "@/modules/auth/api";
 import { useResetPassword } from "@/modules/auth/hooks";
-import { resetPasswordSchema } from "@/modules/auth/types";
+import { resetPasswordSchema } from "@/modules/auth/schemas";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export function ResetPasswordForm({
 
   const form = useForm({
     defaultValues: { password: "" },
-    validators: { onBlur: resetPasswordSchema },
+    validators: { onSubmit: resetPasswordSchema },
     onSubmit: async ({ value }) => {
       await resetMutation.mutateAsync({ key: resetKey, password: value.password });
     },
@@ -44,22 +44,25 @@ export function ResetPasswordForm({
           </p>
         </div>
         <form.Field name="password">
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>New password</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="password"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldDescription>Must be at least 8 characters long.</FieldDescription>
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>New password</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
         </form.Field>
         {resetMutation.isError && (
           <FieldError>{getAuthErrorMessage(resetMutation.error)}</FieldError>

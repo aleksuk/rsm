@@ -1,12 +1,7 @@
 import { apiFetch, ensureCsrf, getCsrfToken, ApiError } from "@/lib/api";
 
-import type {
-  ForgotPasswordInput,
-  LoginInput,
-  ResetPasswordInput,
-  SignupInput,
-  User,
-} from "./types";
+import type { ForgotPasswordInput, LoginInput, ResetPasswordInput, SignupInput } from "./schemas";
+import type { User } from "./types";
 
 /** allauth headless browser-client base path (proxied to Django in dev). */
 const AUTH_BASE = "/_allauth/browser/v1";
@@ -117,15 +112,21 @@ export async function verifyEmail(key: string): Promise<void> {
 export async function startProviderLogin(provider: string, callbackPath: string): Promise<void> {
   await ensureCsrf();
 
+  const csrfToken = getCsrfToken();
+  if (!csrfToken) {
+    throw new Error("Cannot start provider login: missing CSRF token.");
+  }
+
   const form = document.createElement("form");
   form.method = "POST";
   form.action = `${AUTH_BASE}/auth/provider/redirect`;
+  form.style.display = "none";
 
   const fields: Record<string, string> = {
     provider,
     process: "login",
     callback_url: window.location.origin + callbackPath,
-    csrfmiddlewaretoken: getCsrfToken() ?? "",
+    csrfmiddlewaretoken: csrfToken,
   };
 
   for (const [name, value] of Object.entries(fields)) {
@@ -138,4 +139,5 @@ export async function startProviderLogin(provider: string, callbackPath: string)
 
   document.body.appendChild(form);
   form.submit();
+  form.remove();
 }

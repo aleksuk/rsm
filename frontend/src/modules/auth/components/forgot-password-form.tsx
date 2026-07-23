@@ -2,7 +2,7 @@ import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 
 import { useRequestPasswordReset } from "@/modules/auth/hooks";
-import { forgotPasswordSchema } from "@/modules/auth/types";
+import { forgotPasswordSchema } from "@/modules/auth/schemas";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
 
   const form = useForm({
     defaultValues: { email: "" },
-    validators: { onBlur: forgotPasswordSchema },
+    validators: { onSubmit: forgotPasswordSchema },
     onSubmit: async ({ value }) => {
       await resetMutation.mutateAsync(value);
     },
@@ -59,22 +59,25 @@ export function ForgotPasswordForm({ className }: { className?: string }) {
           </p>
         </div>
         <form.Field name="email">
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="email"
-                placeholder="m@example.com"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="email"
+                  placeholder="m@example.com"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
         </form.Field>
         <Field>
           <form.Subscribe selector={(state) => state.isSubmitting}>

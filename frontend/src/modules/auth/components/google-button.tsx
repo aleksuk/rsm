@@ -1,18 +1,16 @@
-import { startProviderLogin } from "@/modules/auth/api";
 import { Button } from "@/components/ui/button";
 
-/** Post-login landing route on this origin (see routes/auth/callback.tsx). */
-const GOOGLE_CALLBACK_PATH = "/auth/callback";
-
-export function GoogleButton({ label }: { label: string }) {
+export function GoogleButton({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <Button
-      variant="outline"
-      type="button"
-      onClick={() => {
-        void startProviderLogin("google", GOOGLE_CALLBACK_PATH);
-      }}
-    >
+    <Button variant="outline" type="button" onClick={onClick} disabled={disabled}>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
         <path
           d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"

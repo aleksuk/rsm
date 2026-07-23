@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 
 import { getAuthErrorMessage } from "@/modules/auth/api";
 import { useSignup } from "@/modules/auth/hooks";
-import { signupSchema } from "@/modules/auth/types";
+import { signupFormSchema } from "@/modules/auth/schemas";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { GoogleButton } from "@/modules/auth/components/google-button";
+import { GoogleLoginButton } from "@/modules/auth/components/google-login-button";
 import {
   Field,
   FieldDescription,
@@ -23,6 +23,9 @@ export function SignupForm({ className }: { className?: string }) {
 
   const form = useForm({
     defaultValues: { email: "", password: "", confirmPassword: "" },
+    validators: {
+      onSubmit: signupFormSchema,
+    },
     onSubmit: async ({ value }) => {
       await signupMutation.mutateAsync({
         email: value.email,
@@ -47,67 +50,67 @@ export function SignupForm({ className }: { className?: string }) {
             Fill in the form below to create your account
           </p>
         </div>
-        <form.Field name="email" validators={{ onBlur: signupSchema.shape.email }}>
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="email"
-                placeholder="m@example.com"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
-        </form.Field>
-        <form.Field name="password" validators={{ onBlur: signupSchema.shape.password }}>
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="password"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldDescription>Must be at least 8 characters long.</FieldDescription>
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
-        </form.Field>
-        <form.Field
-          name="confirmPassword"
-          validators={{
-            onBlurListenTo: ["password"],
-            onBlur: ({ value, fieldApi }) =>
-              value !== fieldApi.form.getFieldValue("password")
-                ? { message: "Passwords do not match" }
-                : undefined,
+        <form.Field name="email">
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="email"
+                  placeholder="m@example.com"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
           }}
-        >
-          {(field) => (
-            <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
-              <Input
-                id={field.name}
-                name={field.name}
-                type="password"
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-                aria-invalid={field.state.meta.errors.length > 0}
-              />
-              <FieldError errors={field.state.meta.errors} />
-            </Field>
-          )}
+        </form.Field>
+        <form.Field name="password">
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
+        </form.Field>
+        <form.Field name="confirmPassword">
+          {(field) => {
+            const showError = field.state.meta.isTouched && !field.state.meta.isValid;
+            return (
+              <Field data-invalid={showError}>
+                <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={showError}
+                />
+                <FieldError errors={showError ? field.state.meta.errors : undefined} />
+              </Field>
+            );
+          }}
         </form.Field>
         {signupMutation.isError && (
           <FieldError>{getAuthErrorMessage(signupMutation.error)}</FieldError>
@@ -123,7 +126,7 @@ export function SignupForm({ className }: { className?: string }) {
         </Field>
         <FieldSeparator>Or continue with</FieldSeparator>
         <Field>
-          <GoogleButton label="Sign up with Google" />
+          <GoogleLoginButton label="Sign up with Google" />
           <FieldDescription className="px-6 text-center">
             Already have an account? <Link {...authLinks.login}>Sign in</Link>
           </FieldDescription>

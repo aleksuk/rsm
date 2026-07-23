@@ -1,28 +1,21 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
-import { authKeys } from "@/modules/auth/hooks";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
-import { FieldDescription, FieldGroup } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { FieldGroup } from "@/components/ui/field";
 
-/** Refreshes the session after a social redirect, then routes on (or shows an error). */
-export function CallbackStatus({ className }: { className?: string }) {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const started = useRef(false);
-  const [isError, setIsError] = useState(false);
+export type CallbackStatusKind = "pending" | "error";
 
-  useEffect(() => {
-    // Guard against StrictMode's double-invoke running the flow twice.
-    if (started.current) return;
-    started.current = true;
-    void queryClient
-      .invalidateQueries({ queryKey: authKeys.me })
-      .then(() => navigate({ to: "/" }))
-      .catch(() => setIsError(true));
-  }, [queryClient, navigate]);
+/** Reports the outcome of an OAuth redirect (see the route loader; success redirects away). */
+export function CallbackStatus({
+  status,
+  className,
+}: {
+  status: CallbackStatusKind;
+  className?: string;
+}) {
+  const isError = status === "error";
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
@@ -38,11 +31,15 @@ export function CallbackStatus({ className }: { className?: string }) {
           </p>
         </div>
         {isError && (
-          <FieldDescription className="text-center">
-            <Link {...authLinks.login} className="underline underline-offset-4">
-              Continue to sign in
-            </Link>
-          </FieldDescription>
+          <Button
+            render={<Link {...authLinks.login} />}
+            nativeButton={false}
+            variant="outline"
+            size="sm"
+            className="w-full"
+          >
+            Continue to sign in
+          </Button>
         )}
       </FieldGroup>
     </div>
