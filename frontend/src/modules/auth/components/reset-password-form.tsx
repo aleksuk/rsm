@@ -7,6 +7,7 @@ import { resetPasswordSchema } from "@/modules/auth/schemas";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -43,6 +44,7 @@ export function ResetPasswordForm({
             Choose a new password for your account
           </p>
         </div>
+        {resetMutation.isError && <FormError>{getAuthErrorMessage(resetMutation.error)}</FormError>}
         <form.Field name="password">
           {(field) => {
             const showError = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -64,9 +66,6 @@ export function ResetPasswordForm({
             );
           }}
         </form.Field>
-        {resetMutation.isError && (
-          <FieldError>{getAuthErrorMessage(resetMutation.error)}</FieldError>
-        )}
         <Field>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (

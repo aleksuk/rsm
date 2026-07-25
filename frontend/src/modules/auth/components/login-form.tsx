@@ -8,6 +8,7 @@ import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { GoogleLoginButton } from "@/modules/auth/components/google-login-button";
+import { FormError } from "@/components/ui/form-error";
 import {
   Field,
   FieldDescription,
@@ -47,6 +48,7 @@ export function LoginForm({ className }: { className?: string }) {
             Enter your email below to login to your account
           </p>
         </div>
+        {loginMutation.isError && <FormError>{getAuthErrorMessage(loginMutation.error)}</FormError>}
         <form.Field name="email">
           {(field) => {
             const showError = field.state.meta.isTouched && !field.state.meta.isValid;
@@ -98,9 +100,6 @@ export function LoginForm({ className }: { className?: string }) {
             );
           }}
         </form.Field>
-        {loginMutation.isError && (
-          <FieldError>{getAuthErrorMessage(loginMutation.error)}</FieldError>
-        )}
         <Field>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
