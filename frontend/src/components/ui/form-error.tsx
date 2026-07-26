@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/utils/cn";
 
 /**
  * Form-level error banner: a lightly-tinted destructive row shown at the top of

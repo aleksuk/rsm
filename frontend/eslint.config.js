@@ -8,7 +8,7 @@ import importPlugin from "eslint-plugin-import";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist", "src/routeTree.gen.ts"]),
+  globalIgnores(["dist", "src/app/routeTree.gen.ts"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -55,13 +55,41 @@ export default defineConfig([
           "prefer-inline": true,
         },
       ],
+      "import/no-cycle": "error",
+      // Enforces the layering described in CLAUDE.md: shared -> features -> app,
+      // and no feature reaching into another feature's internals.
+      "import/no-restricted-paths": [
+        "error",
+        {
+          zones: [
+            { target: "./src/features/auth", from: "./src/features", except: ["./auth"] },
+            {
+              target: "./src/features/dashboard",
+              from: "./src/features",
+              except: ["./dashboard"],
+            },
+            { target: "./src/features", from: "./src/app" },
+            {
+              target: [
+                "./src/components",
+                "./src/config",
+                "./src/hooks",
+                "./src/lib",
+                "./src/types",
+                "./src/utils",
+              ],
+              from: ["./src/features", "./src/app"],
+            },
+          ],
+        },
+      ],
     },
   },
   {
     // TanStack Router route files expose their component via a `Route` constant
     // rather than a direct export; HMR is handled by the router plugin, so the
     // react-refresh fast-refresh rule doesn't apply here.
-    files: ["src/routes/**/*.{ts,tsx}"],
+    files: ["src/app/routes/**/*.{ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
     },
