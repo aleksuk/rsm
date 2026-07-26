@@ -1,9 +1,10 @@
 import { useForm } from "@tanstack/react-form";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { loginSchema, useLogin } from "@/modules/auth/api/login";
-import { getFormError, getServerErrorMap } from "@/modules/auth/utils";
+import { getFormError } from "@/modules/auth/utils";
 import { authLinks } from "@/modules/auth/routes";
+import { dashboardLinks } from "@/modules/dashboard/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { GoogleLoginButton } from "@/modules/auth/components/google-login-button";
@@ -20,22 +21,24 @@ import { Input } from "@/components/ui/input";
 
 export function LoginForm({ className }: { className?: string }) {
   const loginMutation = useLogin();
+  const navigate = useNavigate();
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
     validators: {
       onSubmit: loginSchema,
     },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
       try {
         await loginMutation.mutateAsync(value);
-      } catch (error) {
-        formApi.setErrorMap({ onSubmit: getServerErrorMap(error) });
+        navigate(dashboardLinks.root);
+      } catch {
+        // Surfaced via the form-level error banner (getFormError); nothing to do here.
       }
     },
   });
 
-  const formError = getFormError(loginMutation.error, ["email", "password"]);
+  const formError = getFormError(loginMutation.error);
 
   return (
     <form
@@ -43,8 +46,6 @@ export function LoginForm({ className }: { className?: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        // Clear stale server errors so they don't block re-submission.
-        form.setErrorMap({ onSubmit: { fields: {} } });
         void form.handleSubmit();
       }}
     >

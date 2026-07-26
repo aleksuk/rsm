@@ -1,8 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod/mini";
 
-import { dashboardLinks } from "@/modules/dashboard/routes";
 import { apiFetch } from "@/lib/api";
 import { authResponseSchema, type User } from "@/modules/auth/types";
 
@@ -51,16 +49,14 @@ export async function signup(input: SignupInput): Promise<User> {
   return res.data.user;
 }
 
-/** Sign up, seed the `me` cache, and navigate to the dashboard. */
+/** Sign up and seed the `me` cache. Navigation is the caller's concern. */
 export function useSignup() {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: signup,
     onSuccess: (user) => {
       queryClient.setQueryData(meQueryOptions().queryKey, user);
-      navigate(dashboardLinks.root);
     },
   });
 }

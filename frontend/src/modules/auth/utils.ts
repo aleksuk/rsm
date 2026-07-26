@@ -19,46 +19,14 @@ function errorBody(error: unknown): StandardErrorBody | null {
   return error instanceof ApiError ? (error.data as StandardErrorBody | null) : null;
 }
 
-/** Server validation errors keyed by field name (excludes non-field errors). */
-export function getFieldErrors(error: unknown): Record<string, string> {
-  const fields = errorBody(error)?.extra?.fields ?? {};
-  const result: Record<string, string> = {};
-  for (const [name, list] of Object.entries(fields)) {
-    const message = list?.[0]?.message;
-    if (name !== NON_FIELD_KEY && message) {
-      result[name] = message;
-    }
-  }
-  return result;
-}
-
 /**
- * Server field errors shaped for TanStack Form's error map, e.g.
- * `form.setErrorMap({ onSubmit: getServerErrorMap(error) })`.
- *
- * Uses the `onSubmit` slot, not `onServer`: `onServer`'s type comes from a
- * `TOnServer` generic that `validators` has no key to infer from, so it resolves
- * to `undefined` and rejects any value. `onSubmit` accepts a
- * `GlobalFormValidationError` (`{form?, fields}`) outright, and re-running client
- * validation on the next submit clears it for free.
+ * A single message for the form-level error banner. Server errors are shown in
+ * one banner (not mapped onto individual fields); client-side Zod validation
+ * still owns per-field errors. Prefers a genuine form-level (non-field) error,
+ * then the first field error's message, then the top-level message, then a
+ * generic fallback.
  */
-export function getServerErrorMap(error: unknown): {
-  fields: Record<string, { message: string }>;
-} {
-  const fields: Record<string, { message: string }> = {};
-  for (const [name, message] of Object.entries(getFieldErrors(error))) {
-    fields[name] = { message };
-  }
-  return { fields };
-}
-
-/**
- * Message for the form-level error banner. Returns the non-field error, or a
- * field error the form has no input for (via `fieldNames`, so it can't go
- * unseen), else the top-level message. Returns `undefined` when every error is
- * already shown inline on a field.
- */
-export function getFormError(error: unknown, fieldNames: string[] = []): string | undefined {
+export function getFormError(error: unknown): string | undefined {
   const body = errorBody(error);
   if (!body) {
     return error ? GENERIC_ERROR : undefined;
@@ -70,12 +38,9 @@ export function getFormError(error: unknown, fieldNames: string[] = []): string 
   }
   for (const [name, list] of Object.entries(fields)) {
     const message = list?.[0]?.message;
-    if (name !== NON_FIELD_KEY && !fieldNames.includes(name) && message) {
+    if (name !== NON_FIELD_KEY && message) {
       return message;
     }
-  }
-  if (Object.keys(fields).length > 0) {
-    return undefined;
   }
   return body.message ?? GENERIC_ERROR;
 }

@@ -1,8 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod/mini";
 
-import { dashboardLinks } from "@/modules/dashboard/routes";
 import { apiFetch } from "@/lib/api";
 import { authResponseSchema, type User } from "@/modules/auth/types";
 
@@ -27,16 +25,14 @@ export async function login(input: LoginInput): Promise<User> {
   return res.data.user;
 }
 
-/** Log in, seed the `me` cache, and navigate to the dashboard. */
+/** Log in and seed the `me` cache. Navigation is the caller's concern. */
 export function useLogin() {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   return useMutation({
     mutationFn: login,
     onSuccess: (user) => {
       queryClient.setQueryData(meQueryOptions().queryKey, user);
-      navigate(dashboardLinks.root);
     },
   });
 }

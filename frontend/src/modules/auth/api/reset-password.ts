@@ -1,9 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod/mini";
 
 import { apiFetch, ApiError } from "@/lib/api";
-import { authLinks } from "@/modules/auth/routes";
 
 import { AUTH_BASE } from "./base";
 
@@ -31,14 +29,7 @@ export async function resetPassword(input: ResetPasswordInput & { key: string })
   }
 }
 
-/** Set a new password from a reset key, then return to login. */
+/** Set a new password from a reset key. Navigation is the caller's concern. */
 export function useResetPassword() {
-  const navigate = useNavigate();
-
-  return useMutation({
-    mutationFn: resetPassword,
-    onSuccess: () => {
-      navigate(authLinks.login);
-    },
-  });
+  return useMutation({ mutationFn: resetPassword });
 }
