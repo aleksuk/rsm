@@ -1,9 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 
-import { getAuthErrorMessage } from "@/modules/auth/api";
-import { useLogin } from "@/modules/auth/hooks";
-import { loginSchema } from "@/modules/auth/schemas";
+import { loginSchema, useLogin } from "@/modules/auth/api/login";
+import { getFormError, getServerErrorMap } from "@/modules/auth/utils";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,10 +26,16 @@ export function LoginForm({ className }: { className?: string }) {
     validators: {
       onSubmit: loginSchema,
     },
-    onSubmit: async ({ value }) => {
-      await loginMutation.mutateAsync(value);
+    onSubmit: async ({ value, formApi }) => {
+      try {
+        await loginMutation.mutateAsync(value);
+      } catch (error) {
+        formApi.setErrorMap({ onSubmit: getServerErrorMap(error) });
+      }
     },
   });
+
+  const formError = getFormError(loginMutation.error, ["email", "password"]);
 
   return (
     <form
@@ -38,6 +43,8 @@ export function LoginForm({ className }: { className?: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
+        // Clear stale server errors so they don't block re-submission.
+        form.setErrorMap({ onSubmit: { fields: {} } });
         void form.handleSubmit();
       }}
     >
@@ -48,7 +55,7 @@ export function LoginForm({ className }: { className?: string }) {
             Enter your email below to login to your account
           </p>
         </div>
-        {loginMutation.isError && <FormError>{getAuthErrorMessage(loginMutation.error)}</FormError>}
+        {formError && <FormError>{formError}</FormError>}
         <form.Field name="email">
           {(field) => {
             const showError = field.state.meta.isTouched && !field.state.meta.isValid;

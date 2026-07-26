@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ApiError } from "@/lib/api";
-import { meQueryOptions } from "@/modules/auth/hooks";
+import { meQueryOptions } from "@/modules/auth/api/get-me";
 import { authLinks } from "@/modules/auth/routes";
 import { DashboardPage } from "@/modules/dashboard/pages/dashboard-page";
 

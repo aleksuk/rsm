@@ -1,8 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 
-import { useRequestPasswordReset } from "@/modules/auth/hooks";
-import { forgotPasswordSchema } from "@/modules/auth/schemas";
+import {
+  forgotPasswordSchema,
+  useRequestPasswordReset,
+} from "@/modules/auth/api/request-password-reset";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

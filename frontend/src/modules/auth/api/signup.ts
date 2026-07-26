@@ -1,12 +1,13 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod/mini";
 
-/** Login form schema — single source of truth for shape + client validation. */
-export const loginSchema = z.object({
-  email: z.string().check(z.email("Enter a valid email")),
-  password: z.string().check(z.minLength(1, "Password is required")),
-});
+import { dashboardLinks } from "@/modules/dashboard/routes";
+import { apiFetch } from "@/lib/api";
+import { authResponseSchema, type User } from "@/modules/auth/types";
 
-export type LoginInput = z.infer<typeof loginSchema>;
+import { AUTH_BASE } from "./base";
+import { meQueryOptions } from "./get-me";
 
 /** Signup API schema — the exact payload sent to the backend. */
 export const signupSchema = z.object({
@@ -40,16 +41,26 @@ export const signupFormSchema = z
 
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
 
-/** Forgot-password (request a reset link) schema. */
-export const forgotPasswordSchema = z.object({
-  email: z.string().check(z.email("Enter a valid email")),
-});
+/** Register a new account. With optional verification the user is logged in. */
+export async function signup(input: SignupInput): Promise<User> {
+  const res = await apiFetch(`${AUTH_BASE}/auth/signup`, {
+    method: "POST",
+    json: input,
+    schema: authResponseSchema,
+  });
+  return res.data.user;
+}
 
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+/** Sign up, seed the `me` cache, and navigate to the dashboard. */
+export function useSignup() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-/** Reset-password (set a new password from an emailed key) schema. */
-export const resetPasswordSchema = z.object({
-  password: z.string().check(z.minLength(8, "Must be at least 8 characters")),
-});
-
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+  return useMutation({
+    mutationFn: signup,
+    onSuccess: (user) => {
+      queryClient.setQueryData(meQueryOptions().queryKey, user);
+      navigate(dashboardLinks.root);
+    },
+  });
+}

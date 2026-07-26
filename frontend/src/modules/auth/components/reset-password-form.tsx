@@ -1,9 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 
-import { getAuthErrorMessage } from "@/modules/auth/api";
-import { useResetPassword } from "@/modules/auth/hooks";
-import { resetPasswordSchema } from "@/modules/auth/schemas";
+import { resetPasswordSchema, useResetPassword } from "@/modules/auth/api/reset-password";
+import { getFormError, getServerErrorMap } from "@/modules/auth/utils";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -23,10 +22,16 @@ export function ResetPasswordForm({
   const form = useForm({
     defaultValues: { password: "" },
     validators: { onSubmit: resetPasswordSchema },
-    onSubmit: async ({ value }) => {
-      await resetMutation.mutateAsync({ key: resetKey, password: value.password });
+    onSubmit: async ({ value, formApi }) => {
+      try {
+        await resetMutation.mutateAsync({ key: resetKey, password: value.password });
+      } catch (error) {
+        formApi.setErrorMap({ onSubmit: getServerErrorMap(error) });
+      }
     },
   });
+
+  const formError = getFormError(resetMutation.error, ["password"]);
 
   return (
     <form
@@ -34,6 +39,8 @@ export function ResetPasswordForm({
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
+        // Clear stale server errors so they don't block re-submission.
+        form.setErrorMap({ onSubmit: { fields: {} } });
         void form.handleSubmit();
       }}
     >
@@ -44,7 +51,7 @@ export function ResetPasswordForm({
             Choose a new password for your account
           </p>
         </div>
-        {resetMutation.isError && <FormError>{getAuthErrorMessage(resetMutation.error)}</FormError>}
+        {formError && <FormError>{formError}</FormError>}
         <form.Field name="password">
           {(field) => {
             const showError = field.state.meta.isTouched && !field.state.meta.isValid;

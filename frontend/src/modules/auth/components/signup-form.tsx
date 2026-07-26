@@ -1,9 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 
-import { getAuthErrorMessage } from "@/modules/auth/api";
-import { useSignup } from "@/modules/auth/hooks";
-import { signupFormSchema } from "@/modules/auth/schemas";
+import { signupFormSchema, useSignup } from "@/modules/auth/api/signup";
+import { getFormError, getServerErrorMap } from "@/modules/auth/utils";
 import { authLinks } from "@/modules/auth/routes";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,13 +26,19 @@ export function SignupForm({ className }: { className?: string }) {
     validators: {
       onSubmit: signupFormSchema,
     },
-    onSubmit: async ({ value }) => {
-      await signupMutation.mutateAsync({
-        email: value.email,
-        password: value.password,
-      });
+    onSubmit: async ({ value, formApi }) => {
+      try {
+        await signupMutation.mutateAsync({
+          email: value.email,
+          password: value.password,
+        });
+      } catch (error) {
+        formApi.setErrorMap({ onSubmit: getServerErrorMap(error) });
+      }
     },
   });
+
+  const formError = getFormError(signupMutation.error, ["email", "password", "confirmPassword"]);
 
   return (
     <form
@@ -41,6 +46,8 @@ export function SignupForm({ className }: { className?: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
+        // Clear stale server errors so they don't block re-submission.
+        form.setErrorMap({ onSubmit: { fields: {} } });
         void form.handleSubmit();
       }}
     >
@@ -51,9 +58,7 @@ export function SignupForm({ className }: { className?: string }) {
             Fill in the form below to create your account
           </p>
         </div>
-        {signupMutation.isError && (
-          <FormError>{getAuthErrorMessage(signupMutation.error)}</FormError>
-        )}
+        {formError && <FormError>{formError}</FormError>}
         <form.Field name="email">
           {(field) => {
             const showError = field.state.meta.isTouched && !field.state.meta.isValid;
