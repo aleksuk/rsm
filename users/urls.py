@@ -1,12 +1,7 @@
-from django.urls import include, path
+from django.urls import path
 
-from rest_framework import routers
-
-from .views import UserViewSet
-
-router = routers.DefaultRouter()
-router.register(r"users", UserViewSet)
+from users.apis import UserMeApi
 
 urlpatterns = [
-    path("", include(router.urls)),
+    path("me/", UserMeApi.as_view(), name="me"),
 ]

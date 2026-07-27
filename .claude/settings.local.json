@@ -3,7 +3,13 @@
     "allow": [
       "Bash(grep -E \"^\\(clsx|tailwind-merge|react-router|zustand|zod|react-hook-form|vitest|@testing-library|prettier|axios\\)$\")",
       "WebSearch",
-      "Bash(cat /home/maleks/Projects/rsm/config/settings/*.py)"
+      "Bash(cat /home/maleks/Projects/rsm/config/settings/*.py)",
+      "WebFetch(domain:docs.allauth.org)",
+      "Bash(npx tsc *)",
+      "Bash(git diff *)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(python3 -c ' *)",
+      "Bash(find / -name \"settings.py\" -path \"*drf_spectacular*\")"
     ]
   }
 }

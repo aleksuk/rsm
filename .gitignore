@@ -10,4 +10,5 @@ htmlcov/
 .coverage
 build/
 .env
+.client_key
 *:Zone.Identifier

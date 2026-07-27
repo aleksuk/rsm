@@ -35,12 +35,17 @@ urlpatterns = [
         name="swagger-ui",
     ),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
-    path("api-auth/", include("rest_framework.urls")),
-    path("", include("users.urls")),
-    path("", include("tasks.urls")),
+    path("api/users/", include("users.urls")),
+    path("api/auth/", include("authentication.urls")),
+    path("_allauth/", include("allauth.headless.urls")),
+    # allauth.urls (not allauth.socialaccount.urls) — under HEADLESS_ONLY it
+    # contributes no HTML pages, only the provider OAuth callback routes
+    # (e.g. accounts/google/login/callback/) that the redirect flow needs.
+    path("accounts/", include("allauth.urls")),
 ]
 
 if settings.DEBUG:
     urlpatterns += [
         path("__debug__/", include("debug_toolbar.urls")),
+        path("api-auth/", include("rest_framework.urls")),
     ]

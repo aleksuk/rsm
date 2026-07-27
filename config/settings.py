@@ -33,6 +33,10 @@ DEBUG = env("DEBUG")
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost"])
 
+# Origin of the SPA (Vite dev server in dev). Needed so Django's CSRF Origin
+# check accepts requests proxied through it, and so allauth builds absolute
+# links (password reset / email verification emails) that point at the SPA.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 
 # Application definition
 
@@ -43,22 +47,32 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sites",
     "rest_framework",
     "django_filters",
     "django_celery_beat",
     "drf_spectacular",
-    "tasks",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "core.apps.CoreConfig",
+    "users.apps.UsersConfig",
+    "authentication.apps.AuthenticationConfig",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Normalizes allauth headless error bodies into the app's standard error shape.
+    "common.allauth_error_middleware.AllauthErrorNormalizationMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 REST_FRAMEWORK = {
@@ -70,7 +84,72 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "EXCEPTION_HANDLER": "common.custom_exception_handler.custom_exception_handler",
 }
+
+SITE_ID = 1
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = "optional"  # decision #2
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # our User has no username
+ACCOUNT_PASSWORD_MIN_LENGTH = 8
+
+HEADLESS_ONLY = True
+# Absolute URLs: allauth resolves relative paths against the *current request's*
+# host (i.e. the Django backend), not the SPA — wrong for emailed links, which
+# have no request context tying them to the frontend origin at all.
+HEADLESS_FRONTEND_URLS = {
+    "account_confirm_email": f"{FRONTEND_URL}/auth/verify-email/{{key}}",
+    "account_reset_password": f"{FRONTEND_URL}/auth/forgot-password",
+    "account_reset_password_from_key": f"{FRONTEND_URL}/auth/password/reset/{{key}}",
+    "account_signup": f"{FRONTEND_URL}/auth/signup",
+    # Fallback landing page when a provider redirect fails before a callback_url
+    # was stashed (e.g. lost/expired OAuth state). Under HEADLESS_ONLY, any key
+    # *not* listed here raises ImproperlyConfigured instead of degrading — this
+    # is the one frontend URL allauth looks up outside of a request we initiate.
+    "socialaccount_login_error": f"{FRONTEND_URL}/auth/login",
+}
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": env("GOOGLE_CLIENT_ID"),
+            "secret": env("GOOGLE_CLIENT_SECRET"),
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "EMAIL_AUTHENTICATION": True,  # Google returns verified emails — trust them
+    }
+}
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "no-reply@rsm.local"
+
+CSRF_TRUSTED_ORIGINS = [FRONTEND_URL]
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 14 days
+SESSION_SAVE_EVERY_REQUEST = True
+
+# Production overrides (config/settings/ production file):
+# SESSION_COOKIE_SECURE = True
+# CSRF_COOKIE_SECURE = True
 
 ROOT_URLCONF = "config.urls"
 
@@ -123,7 +202,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
+AUTH_USER_MODEL = "users.User"
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 

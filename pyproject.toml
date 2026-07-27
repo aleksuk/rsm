@@ -12,6 +12,7 @@ authors = [
 readme = "README.md"
 
 dependencies = [
+    "django-allauth[socialaccount]>=65.18",
     "Django>=6.0.7,<7.0",
     "djangorestframework>=3.17,<4.0",
     "django-filter>=25.2",
@@ -78,6 +79,32 @@ known_drf = ["rest_framework"]
 known_first_party = ["config", "core"]
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "DJANGO", "DRF", "FIRSTPARTY", "LOCALFOLDER"]
 line_length = 88
+combine_as_imports = true
+
+# ──────────────────────────────────────
+# ruff (mirrors [tool.isort]; Ruff can't read isort config)
+# ──────────────────────────────────────
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = [".venv", "migrations", "frontend"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-first-party = ["config", "core", "authentication", "common", "tasks", "users"]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "django",
+    "drf",
+    "first-party",
+    "local-folder",
+]
+
+[tool.ruff.lint.isort.sections]
+django = ["django"]
+drf = ["rest_framework"]
 
 # ──────────────────────────────────────
 # flake8 (via flake8-pyproject plugin)
